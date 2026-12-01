@@ -17,6 +17,12 @@
 | 2026-12-01 | Neutral calibration triggers automatically after ~1.5 s of steady head (std < 1°) | Target users may be unable to press keys. `C` key to restart is for a helper/developer only. |
 | 2026-12-01 | Default mapping range ±20° yaw, ±15° pitch, adjustable 5–45° | Starting guess, not measured. Must be tuned per user; record each user's setting in testing. |
 | 2026-12-01 | Stage 2.3 shows a virtual cursor only; real mouse control deferred to Stage 2.4 | Raw jitter (~0.38° yaw ≈ 18 px at ±20° on 1920 px) is too large for comfortable control; add smoothing, pause and emergency stop first. |
+| 2026-12-01 | Smoothing: One Euro filter (Casiez et al., CHI 2012) on yaw/pitch; min_cutoff 0.8 Hz, beta 0.05 | Adaptive: strong smoothing at rest, low lag when moving. Parameters are starting values, to be tuned and reported. |
+| 2026-12-01 | Real mouse starts PAUSED; enabled with F9 after calibration | Prevents unexpected cursor movement at startup. Requires a helper keypress — acceptable for the developer prototype, must be replaced by a hands-free toggle (Phase 3 gesture) before user testing. |
+| 2026-12-01 | Global hotkeys via Windows `GetAsyncKeyState` (F8 recalibrate, F9 pause, F10 stop) | Work when the preview window is not focused; no extra package. Windows-only. |
+| 2026-12-01 | PyAutoGUI failsafe kept on; head cursor clamped 1 px off corners | Physical-mouse-to-corner remains a helper emergency stop that head movement cannot trigger by accident. |
+| 2026-12-01 | `pyautogui.PAUSE = 0` | Default 0.1 s pause after each call would cap the loop at ~10 FPS. |
+| 2026-12-01 | Cursor frozen (no moves sent) when face is lost | Avoids erratic jumps when tracking fails. |
 | 2026-12-01 | Landmark-to-model mapping is fixed (33/61 = image-left), independent of mirroring | MediaPipe labels points by where they appear in the image it receives. A mirror-dependent swap was tried first and gave ~180° flipped pitch/roll on live frames; synthetic tests could not catch it because they bypass MediaPipe. |
 
 ## Measurements (informal, developer only)
@@ -25,6 +31,7 @@
 | 2026-12-01 | Stage 2.1 face preview FPS (640x480, developer's laptop) | ~30.6 FPS typical (30.0–30.9). Likely capped by the webcam's 30 FPS, not processing. Tracking and lighting OK in developer's room (subjective). |
 | 2026-12-01 | Stage 2.2 resting pose, looking straight ahead (developer, uncalibrated) | Yaw +2.1°, pitch +4.8°, roll +2.0° |
 | 2026-12-01 | Stage 2.2 raw jitter, holding still (1 s std, no smoothing) | Yaw 0.38°, pitch 0.12° |
+| 2026-12-01 | Stage 2.3 virtual cursor (developer) | Direction correct; all corners reachable "with relative ease" at default range; mostly steady with occasional small deviations (subjective). |
 
 ## Pretrained vs project-developed
 - **Pretrained (third party):** MediaPipe Face Landmarker model (`models/face_landmarker.task`).
