@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Large / generated data
+data/raw/
+data/recordings/
+*.mp4
+*.avi
+
+# Editor / OS
+Thumbs.db
