@@ -24,6 +24,12 @@ class AbsoluteMapper:
         y = (v + 1) / 2 * (self.screen_h - 1)
         return int(round(x)), int(round(y))
 
+    def is_looking_away(self, yaw, pitch, neutral, factor=config.LOOK_AWAY_FACTOR):
+        """True if the head is turned well beyond the mapping range (cursor pinned at an
+        edge because the user is probably looking away, not pointing)."""
+        return (abs(yaw - neutral[0]) > factor * self.yaw_range
+                or abs(pitch - neutral[1]) > factor * self.pitch_range)
+
     def scale_sensitivity(self, factor):
         """factor > 1 = more sensitive (smaller head movement needed)."""
         clamp = lambda r: max(config.MIN_RANGE_DEG, min(config.MAX_RANGE_DEG, r))

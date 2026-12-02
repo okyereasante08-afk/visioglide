@@ -21,12 +21,27 @@ CALIB_MAX_STD_DEG = 1.0   # head counts as "steady" if yaw/pitch std stays below
 # Head rotation (degrees from neutral) needed to reach the screen edge.
 # Smaller = more sensitive. Adjustable at runtime; defaults are a starting guess, not
 # measured comfortable ranges (see docs/DECISIONS.md).
-YAW_RANGE_DEG = 20.0
-PITCH_RANGE_DEG = 15.0
+YAW_RANGE_DEG = 25.0      # was 20: developer found 20/15 slightly too fast
+PITCH_RANGE_DEG = 19.0    # was 15
 MIN_RANGE_DEG = 5.0
 MAX_RANGE_DEG = 45.0
 
 # --- Smoothing (One Euro filter, applied to yaw/pitch in degrees) ---
 SMOOTH_MIN_CUTOFF = 0.8   # Hz. Lower = steadier at rest, but more lag
-SMOOTH_BETA = 0.05        # Higher = less lag during fast head movement
+SMOOTH_BETA = 0.20        # Higher = less lag during fast head movement
 SMOOTH_D_CUTOFF = 1.0     # Hz. Cutoff for the internal speed estimate (rarely changed)
+
+# --- Safety ---
+# If the physical mouse ends up this many pixels away from where HandsFree last put the
+# cursor, someone is using the real mouse: head control pauses automatically.
+TAKEOVER_PX = 30
+
+# --- Dwell clicking ---
+# Starting values, not validated with users. Suitable dwell times vary a lot per person.
+DWELL_TIME_S = 1.0        # how long the cursor must rest before clicking
+DWELL_TIME_MIN_S = 0.3
+DWELL_TIME_MAX_S = 3.0
+DWELL_RADIUS_PX = 35      # cursor may wander this far and still count as "resting"
+DWELL_CLICK_SOUND = True
+# Head turned beyond this multiple of the mapping range = "looking away": no dwell clicks.
+LOOK_AWAY_FACTOR = 1.3

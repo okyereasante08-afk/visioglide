@@ -1,5 +1,5 @@
 {
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
   "python.terminal.activateEnvironment": true,
-  "pylint.args": ["--extension-pkg-allow-list=cv2"]
+  "pylint.args": ["--extension-pkg-allow-list=cv2", "--generated-members=cv2.*"]
 }

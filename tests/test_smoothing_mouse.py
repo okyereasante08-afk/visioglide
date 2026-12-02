@@ -46,15 +46,72 @@ def test_clamp_never_hits_corners():
 
 def test_hotkeys_report_once_per_press():
     state = {1: False}
-    hk = HotKeys(keys=(1,), is_down=lambda k: state[k])
+    hk = HotKeys(bindings={"pause": [(1,)]}, is_down=lambda k: state[k])
     state[1] = True
-    assert hk.poll() == {1}
+    assert hk.poll() == {"pause"}
     assert hk.poll() == set()      # still held: not reported again
     state[1] = False
     assert hk.poll() == set()
     state[1] = True
-    assert hk.poll() == {1}
+    assert hk.poll() == {"pause"}
 
 
-def test_controller_starts_paused():
-    assert MouseController(1920, 1080).enabled is False
+def test_hotkey_chord_needs_all_keys():
+    state = {1: False, 2: False, 3: False}
+    hk = HotKeys(bindings={"stop": [(3,), (1, 2)]}, is_down=lambda k: state[k])
+    state[1] = True
+    assert hk.poll() == set()      # only half of the chord
+    state[2] = True
+    assert hk.poll() == {"stop"}
+    state[1] = state[2] = False
+    state[3] = True
+    assert hk.poll() == {"stop"}   # alternative single key also works
+
+
+class FakeMouse:
+    def __init__(self):
+        self.pos = (0, 0)
+        self.moves = []
+
+    def move_to(self, x, y):
+        self.pos = (x, y)
+        self.moves.append((x, y))
+
+
+def make_controller():
+    fake = FakeMouse()
+    mc = MouseController(1920, 1080, takeover_px=30,
+                         get_pos=lambda: fake.pos, move_to=fake.move_to)
+    return mc, fake
+
+
+def test_controller_starts_paused_and_sends_nothing():
+    mc, fake = make_controller()
+    assert mc.enabled is False
+    assert mc.move(100, 100) and fake.moves == []
+
+
+def test_pause_stops_movement():
+    mc, fake = make_controller()
+    mc.enabled = True
+    mc.move(100, 100)
+    mc.enabled = False
+    mc.move(500, 500)
+    assert fake.moves == [(100, 100)]
+
+
+def test_physical_mouse_takeover_pauses():
+    mc, fake = make_controller()
+    mc.enabled = True
+    mc.move(100, 100)
+    fake.pos = (400, 300)              # someone moves the real mouse
+    assert mc.move(110, 100) is False
+    assert mc.enabled is False and fake.moves == [(100, 100)]
+
+
+def test_small_rounding_difference_is_not_takeover():
+    mc, fake = make_controller()
+    mc.enabled = True
+    mc.move(100, 100)
+    fake.pos = (101, 99)
+    assert mc.move(120, 100) is True and mc.enabled
