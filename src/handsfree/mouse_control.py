@@ -27,9 +27,10 @@ VK_CONTROL, VK_ALT = 0x11, 0x12
 VK_F8, VK_F9, VK_F10 = 0x77, 0x78, 0x79
 
 # action -> list of key chords (all keys in a chord must be held together)
-VK_F7 = 0x76
+VK_F6, VK_F7 = 0x75, 0x76
 
 BINDINGS = {
+    "mode": [(VK_F6,), (VK_CONTROL, VK_ALT, ord("M"))],
     "dwell": [(VK_F7,), (VK_CONTROL, VK_ALT, ord("D"))],
     "recalibrate": [(VK_F8,), (VK_CONTROL, VK_ALT, ord("C"))],
     "pause": [(VK_F9,), (VK_CONTROL, VK_ALT, ord("P"))],
@@ -39,6 +40,11 @@ BINDINGS = {
 
 def _windows_key_down(vk):
     return bool(ctypes.windll.user32.GetAsyncKeyState(vk) & 0x8000)
+
+
+def _wheel(delta):
+    """Send a mouse-wheel event at the current cursor position (+ = up)."""
+    ctypes.windll.user32.mouse_event(0x0800, 0, 0, int(delta), 0)  # MOUSEEVENTF_WHEEL
 
 
 class HotKeys:
@@ -67,10 +73,12 @@ def clamp_off_corners(x, y, screen_w, screen_h):
 
 class MouseController:
     def __init__(self, screen_w, screen_h, takeover_px=config.TAKEOVER_PX,
-                 get_pos=pyautogui.position, move_to=pyautogui.moveTo, click=pyautogui.click):
+                 get_pos=pyautogui.position, move_to=pyautogui.moveTo, click=pyautogui.click,
+                 wheel=_wheel):
         self.screen_w, self.screen_h = screen_w, screen_h
         self.takeover_px = takeover_px
         self._get_pos, self._move_to, self._click = get_pos, move_to, click
+        self._wheel = wheel
         self._enabled = False
         self._last = None  # where we last put the cursor
 
@@ -104,3 +112,17 @@ class MouseController:
             self._click()
             return True
         return False
+
+    def scroll_at(self, delta, x, y):
+        """Scroll the content at (x, y) without leaving the cursor there.
+
+        Windows sends wheel input to whatever is under the cursor, so the cursor jumps to
+        (x, y), scrolls, and returns within the same call (not visible in practice).
+        """
+        if not self._enabled:
+            return False
+        px, py = self._get_pos()
+        self._move_to(x, y)
+        self._wheel(delta)
+        self._move_to(px, py)
+        return True

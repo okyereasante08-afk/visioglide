@@ -22,11 +22,13 @@ class DwellClicker:
         self.start = None    # when it started
         self.armed = False   # True once the cursor has moved since the last click/reset
 
-    def update(self, pos, t):
+    def update(self, pos, t, dwell_time=None):
         """Feed the cursor position (px) at time t (s).
 
+        dwell_time overrides the default for this frame (e.g. shorter on keyboard keys).
         Returns (progress 0..1, click_now). Progress is 0 while moving or not armed.
         """
+        needed = self.dwell_time if dwell_time is None else dwell_time
         if self.anchor is None or math.dist(pos, self.anchor) > self.radius:
             if self.anchor is not None:
                 self.armed = True  # the cursor genuinely moved
@@ -34,7 +36,7 @@ class DwellClicker:
             return 0.0, False
         if not self.armed:
             return 0.0, False
-        progress = min((t - self.start) / self.dwell_time, 1.0)
+        progress = min((t - self.start) / needed, 1.0)
         if progress >= 1.0:
             self.armed = False
             return 1.0, True
