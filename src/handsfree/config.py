@@ -21,7 +21,7 @@ CALIB_MAX_STD_DEG = 1.0   # head counts as "steady" if yaw/pitch std stays below
 # Head rotation (degrees from neutral) needed to reach the screen edge.
 # Smaller = more sensitive. Adjustable at runtime; defaults are a starting guess, not
 # measured comfortable ranges (see docs/DECISIONS.md).
-YAW_RANGE_DEG = 28.0      # was 20, then 25: developer still found it too fast (2026-12-19)
+YAW_RANGE_DEG = 25.0      # was 20, then 25: developer still found it too fast (2026-12-19)
 PITCH_RANGE_DEG = 21.0    # was 15, then 19
 MIN_RANGE_DEG = 5.0
 MAX_RANGE_DEG = 45.0
