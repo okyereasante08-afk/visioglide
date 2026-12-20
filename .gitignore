@@ -11,3 +11,9 @@ data/recordings/
 
 # Editor / OS
 Thumbs.db
+
+# Build artefacts
+*.egg-info/
+
+# Research papers: kept locally only (copyright); cited in the README instead
+research/papers/
